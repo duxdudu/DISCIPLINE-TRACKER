@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  useWindowDimensions,
 } from "react-native";
 import * as Linking from "expo-linking";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,11 +19,15 @@ import { useTheme } from "../context/ThemeContext";
 import TextInput from "../components/AppTextInput";
 
 const OTP_COOLDOWN_MS = 60000;
-const getAuthRedirectUrl = () => Linking.createURL("auth/callback");
+const getAuthRedirectUrl = () => Platform.OS === "web"
+  ? `${window.location.origin}/auth/callback`
+  : Linking.createURL("auth/callback");
 
 export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRecovery }) {
   const { theme } = useTheme();
-  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const { width } = useWindowDimensions();
+  const isWide = width >= 820;
+  const styles = useMemo(() => makeStyles(theme, isWide), [theme, isWide]);
 
   const [authMode, setAuthMode] = useState("login");
   const [email, setEmail] = useState("");
@@ -521,11 +526,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
 
     return (
       <View style={styles.brand}>
-        <View style={styles.logoRing}>
-          <Ionicons name="checkmark-circle" size={52} color={theme.primary} />
-        </View>
-        <Text style={styles.appName}>Discipline Tracker</Text>
-        <Text style={styles.appTagline}>
+        <Text style={styles.formTitle}>
           {titles[authMode] || "Account access"}
         </Text>
         <Text style={styles.subtitle}>{subtitles[authMode] || ""}</Text>
@@ -535,37 +536,6 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
 
   const renderLoginForm = () => (
     <>
-      <View style={styles.tabBar}>
-        <TouchableOpacity
-          style={[styles.tab, authMode === "login" && styles.tabActive]}
-          onPress={() => setAuthView("login")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[
-              styles.tabText,
-              authMode === "login" && styles.tabTextActive,
-            ]}
-          >
-            Sign In
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, authMode === "signup" && styles.tabActive]}
-          onPress={() => setAuthView("signup")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[
-              styles.tabText,
-              authMode === "signup" && styles.tabTextActive,
-            ]}
-          >
-            Sign Up
-          </Text>
-        </TouchableOpacity>
-      </View>
-
       <View style={styles.fieldGroup}>
         <Text style={styles.fieldLabel}>Email address</Text>
         <View style={styles.inputRow}>
@@ -578,7 +548,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="you@example.com"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -600,7 +570,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="••••••••"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={password}
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
@@ -649,37 +619,6 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
 
   const renderSignupForm = () => (
     <>
-      <View style={styles.tabBar}>
-        <TouchableOpacity
-          style={[styles.tab, authMode === "login" && styles.tabActive]}
-          onPress={() => setAuthView("login")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[
-              styles.tabText,
-              authMode === "login" && styles.tabTextActive,
-            ]}
-          >
-            Sign In
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, authMode === "signup" && styles.tabActive]}
-          onPress={() => setAuthView("signup")}
-          activeOpacity={0.8}
-        >
-          <Text
-            style={[
-              styles.tabText,
-              authMode === "signup" && styles.tabTextActive,
-            ]}
-          >
-            Sign Up
-          </Text>
-        </TouchableOpacity>
-      </View>
-
       <View style={styles.fieldGroup}>
         <Text style={styles.fieldLabel}>Email address</Text>
         <View style={styles.inputRow}>
@@ -692,7 +631,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="you@example.com"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -714,7 +653,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="••••••••"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={password}
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
@@ -744,7 +683,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="••••••••"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             secureTextEntry={!showConfirm}
@@ -805,7 +744,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="Enter verification code"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={otp}
             onChangeText={setOtp}
             keyboardType="number-pad"
@@ -877,7 +816,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="you@example.com"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -927,7 +866,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="12345678"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={otp}
             onChangeText={setOtp}
             keyboardType="number-pad"
@@ -997,7 +936,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="••••••••"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={newPassword}
             onChangeText={setNewPassword}
             secureTextEntry={!showNewPassword}
@@ -1027,7 +966,7 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           <TextInput
             style={styles.textInput}
             placeholder="••••••••"
-            placeholderTextColor={theme.border}
+            placeholderTextColor={theme.subtext}
             value={confirmNewPassword}
             onChangeText={setConfirmNewPassword}
             secureTextEntry={!showNewConfirmPassword}
@@ -1089,105 +1028,185 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {renderHeader()}
-          <View style={styles.card}>{renderActiveView()}</View>
+          <View style={styles.shell}>
+            <View style={styles.hero}>
+              <View pointerEvents="none" style={styles.heroOrbLarge} />
+              <View pointerEvents="none" style={styles.heroOrbSmall} />
+              <Ionicons name="leaf" size={122} color="#75c7a2" style={styles.heroLeafLarge} />
+              <Ionicons name="leaf" size={76} color="#b4e5c7" style={styles.heroLeafSmall} />
+              <View style={styles.heroContent}>
+                <View style={styles.logoRing}>
+                  <Ionicons name="checkmark-done" size={38} color="#176b54" />
+                </View>
+                <Text style={styles.appName}>Discipline Tracker</Text>
+                <Text style={styles.heroCopy}>Small steps. Stronger habits. A life you choose.</Text>
+              </View>
+              <Text style={styles.heroFooter}>DAILY · ONE STEP · REPEAT</Text>
+            </View>
+            <View style={styles.formPanel}>
+              {renderHeader()}
+              <View style={styles.card}>{renderActiveView()}</View>
+            </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-function makeStyles(theme) {
+function makeStyles(theme, isWide) {
   return StyleSheet.create({
-    safe: { flex: 1, backgroundColor: theme.isDark ? theme.bg : "#f0fdf8" },
+    safe: { flex: 1, backgroundColor: theme.isDark ? theme.bg : "#effaf6" },
     flex: { flex: 1 },
     scroll: {
       flexGrow: 1,
-      paddingHorizontal: 24,
-      paddingTop: 52,
-      paddingBottom: 40,
-    },
-
-    brand: { alignItems: "center", marginBottom: 32 },
-    logoRing: {
-      width: 90,
-      height: 90,
-      borderRadius: 45,
-      backgroundColor: theme.isDark ? "#134e3a" : "#d1fae5",
       justifyContent: "center",
       alignItems: "center",
-      marginBottom: 18,
-      shadowColor: "#10b981",
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.25,
-      shadowRadius: 16,
+      paddingHorizontal: isWide ? 36 : 18,
+      paddingVertical: isWide ? 40 : 24,
+    },
+    shell: {
+      width: "100%",
+      maxWidth: isWide ? 1000 : 520,
+      flexDirection: isWide ? "row" : "column",
+      backgroundColor: theme.card,
+      borderRadius: 30,
+      overflow: "hidden",
+      borderWidth: 1,
+      borderColor: theme.isDark ? theme.border : "#e4f1eb",
+      shadowColor: "#174f40",
+      shadowOffset: { width: 0, height: 18 },
+      shadowOpacity: theme.isDark ? 0.24 : 0.12,
+      shadowRadius: 32,
+      elevation: 8,
+    },
+    hero: {
+      height: isWide ? undefined : 188,
+      minHeight: isWide ? 570 : undefined,
+      width: isWide ? "41%" : "100%",
+      backgroundColor: "#124c3d",
+      alignItems: "center",
+      justifyContent: "center",
+      overflow: "hidden",
+      borderBottomLeftRadius: isWide ? 0 : 54,
+      borderBottomRightRadius: isWide ? 0 : 96,
+    },
+    heroOrbLarge: {
+      position: "absolute",
+      width: isWide ? 390 : 300,
+      height: isWide ? 390 : 300,
+      borderRadius: 200,
+      backgroundColor: "rgba(54, 139, 103, 0.24)",
+      top: isWide ? -80 : -170,
+      left: isWide ? -140 : -95,
+    },
+    heroOrbSmall: {
+      position: "absolute",
+      width: 240,
+      height: 240,
+      borderRadius: 120,
+      backgroundColor: "rgba(126, 185, 143, 0.12)",
+      bottom: isWide ? -45 : -170,
+      right: isWide ? -110 : -42,
+    },
+    heroLeafLarge: {
+      position: "absolute",
+      right: isWide ? -8 : 10,
+      top: isWide ? 30 : -10,
+      opacity: 0.26,
+      transform: [{ rotate: "-26deg" }],
+    },
+    heroLeafSmall: {
+      position: "absolute",
+      left: isWide ? 12 : 22,
+      bottom: isWide ? 92 : -8,
+      opacity: 0.2,
+      transform: [{ rotate: "30deg" }],
+    },
+    heroContent: {
+      alignItems: "center",
+      paddingHorizontal: 24,
+      marginTop: isWide ? -8 : 4,
+    },
+    logoRing: {
+      width: 68,
+      height: 68,
+      borderRadius: 34,
+      backgroundColor: "#e5f5ec",
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 14,
     },
     appName: {
-      fontSize: 34,
+      fontSize: isWide ? 30 : 24,
       fontWeight: "700",
-      color: theme.isDark ? theme.text : "#064e3b",
-      letterSpacing: -0.8,
-      marginBottom: 6,
-    },
-    appTagline: { fontSize: 15, color: theme.subtext },
-    subtitle: {
-      marginTop: 8,
-      fontSize: 13,
-      color: theme.subtext,
+      color: "#f5fff8",
+      letterSpacing: -0.5,
       textAlign: "center",
+    },
+    heroCopy: {
+      marginTop: 10,
+      maxWidth: 270,
+      fontSize: 14,
+      lineHeight: 21,
+      color: "#c5e5d3",
+      textAlign: "center",
+    },
+    heroFooter: {
+      position: "absolute",
+      bottom: 24,
+      color: "#a6d3bc",
+      fontSize: 10,
+      letterSpacing: 2,
+      display: isWide ? "flex" : "none",
+    },
+    formPanel: {
+      flex: 1,
+      justifyContent: "center",
+      paddingHorizontal: isWide ? 54 : 24,
+      paddingVertical: isWide ? 48 : 30,
+    },
+    brand: {
+      alignItems: isWide ? "flex-start" : "center",
+      marginBottom: 24,
+    },
+    formTitle: {
+      fontSize: 28,
+      lineHeight: 34,
+      fontWeight: "700",
+      color: theme.isDark ? theme.text : "#285d4a",
+      letterSpacing: -0.6,
+      textAlign: isWide ? "left" : "center",
+    },
+    subtitle: {
+      marginTop: 7,
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.subtext,
+      textAlign: isWide ? "left" : "center",
     },
 
     card: {
-      backgroundColor: theme.card,
-      borderRadius: 28,
-      padding: 24,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: theme.isDark ? 0.3 : 0.07,
-      shadowRadius: 24,
-      elevation: 6,
+      backgroundColor: "transparent",
     },
 
-    tabBar: {
-      flexDirection: "row",
-      backgroundColor: theme.mutedBg,
-      borderRadius: 14,
-      padding: 4,
-      marginBottom: 24,
-    },
-    tab: {
-      flex: 1,
-      paddingVertical: 10,
-      borderRadius: 11,
-      alignItems: "center",
-    },
-    tabActive: {
-      backgroundColor: theme.card,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.08,
-      shadowRadius: 4,
-    },
-    tabText: { fontSize: 14, fontWeight: "500", color: theme.subtext },
-    tabTextActive: { color: theme.text, fontWeight: "700" },
-
-    fieldGroup: { marginBottom: 18 },
+    fieldGroup: { marginBottom: 16 },
     fieldLabel: {
       fontSize: 13,
       fontWeight: "600",
       color: theme.text,
-      marginBottom: 8,
+      marginBottom: 7,
       letterSpacing: 0.1,
     },
     inputRow: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: theme.inputBg,
-      borderRadius: 14,
-      borderWidth: 1.5,
-      borderColor: theme.border,
+      backgroundColor: theme.isDark ? theme.inputBg : "#f2f4f3",
+      borderRadius: 11,
+      borderWidth: 1,
+      borderColor: theme.isDark ? theme.border : "#ecefed",
       paddingHorizontal: 14,
-      height: 52,
+      height: 50,
     },
     fieldIcon: { marginRight: 10 },
     textInput: { flex: 1, fontSize: 15, color: theme.text, paddingVertical: 0 },
@@ -1196,21 +1215,21 @@ function makeStyles(theme) {
     statusRow: { alignItems: "center", marginBottom: 12 },
     statusText: { color: theme.primary, fontWeight: "600" },
 
-    forgotRow: { alignItems: "flex-end", marginBottom: 18 },
-    forgotText: { color: "#10b981", fontWeight: "600" },
+    forgotRow: { alignItems: "flex-end", marginBottom: 16, marginTop: -2 },
+    forgotText: { color: "#287765", fontWeight: "600", fontSize: 13 },
 
     ctaBtn: {
-      backgroundColor: "#10b981",
+      backgroundColor: "#287765",
       borderRadius: 14,
-      height: 52,
+      height: 50,
       justifyContent: "center",
       alignItems: "center",
-      marginTop: 8,
-      marginBottom: 16,
-      shadowColor: "#10b981",
+      marginTop: 6,
+      marginBottom: 18,
+      shadowColor: "#225d4d",
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.35,
-      shadowRadius: 10,
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
     },
     ctaBtnDisabled: { opacity: 0.6 },
     ctaBtnText: {
@@ -1233,6 +1252,6 @@ function makeStyles(theme) {
 
     switchRow: { alignItems: "center" },
     switchText: { fontSize: 14, color: theme.subtext },
-    switchHighlight: { color: "#10b981", fontWeight: "700" },
+    switchHighlight: { color: "#287765", fontWeight: "700" },
   });
 }

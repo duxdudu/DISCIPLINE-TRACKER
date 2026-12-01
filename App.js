@@ -284,7 +284,7 @@ function ThemedAppSurface(props) {
         </TouchableOpacity>
       ) : null}
       <MainApp {...props} />
-      <InstallBanner />
+      <InstallBanner bottomOffset={props.session?.user ? 96 : 20} />
     </View>
   );
 }

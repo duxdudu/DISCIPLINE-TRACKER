@@ -6,6 +6,7 @@ node_modules
 *.aab
 *.apks
 build/
+/dist/
 .env
 .env.*
 !.env.example

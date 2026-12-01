@@ -164,6 +164,27 @@ shows the code-entry screen but no message arrives, check the built-in sender
 restrictions above, the project's Auth logs, spam folders, and custom SMTP
 delivery configuration.
 
+### Deploy and install the iPhone PWA
+
+1. Connect the repository to Netlify. The checked-in `netlify.toml` runs
+   `npm run build`, publishes `dist`, and selects Node 22. The build copies the
+   PWA manifest, icons, and service worker, and precaches the generated app
+   bundle so the app shell can reopen offline after its first successful load.
+2. In Netlify's **Build & deploy → Environment variables**, set
+   `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` for the
+   **Builds** scope. Redeploy after changing them.
+3. In Supabase **Authentication → URL Configuration**, set the production
+   HTTPS URL as the **Site URL** and add
+   `https://your-site.example/auth/callback` to **Redirect URLs**. Replace the
+   example with the exact Netlify or custom domain.
+4. Open the deployed HTTPS site in **Safari on iPhone**, sign in, and let the
+   page finish loading while online. Tap **Share → Add to Home Screen** and
+   choose **Add**. Launch the new home-screen icon for the standalone app.
+
+The PWA does not require an App Store release. Habit tracking and local-first
+sync work in the installed web app, but native app push notifications and
+background location reminders are not provided by this PWA build.
+
 ### Keep the Supabase project active
 
 The Netlify deployment includes a scheduled function that runs once daily and

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
     <title>Discipline Tracker</title>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
@@ -25,15 +25,20 @@
     </style>
   <meta name="theme-color" content="#16a34a">
 <meta name="description" content="Build consistent routines and track your progress">
-<link rel="icon" href="/favicon.ico"/>
-  <!-- Fix browser autofill black/yellow background -->
-  <style>
+<link rel="icon" href="/favicon.ico"/><!-- Discipline Tracker PWA -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Discipline Tracker" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <style id="pwa-autofill-style">
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus,
     input:-webkit-autofill:active {
-      -webkit-box-shadow: 0 0 0px 1000px #f9fafb inset !important;
-      box-shadow: 0 0 0px 1000px #f9fafb inset !important;
+      -webkit-box-shadow: 0 0 0 1000px #f9fafb inset !important;
+      box-shadow: 0 0 0 1000px #f9fafb inset !important;
       -webkit-text-fill-color: #111827 !important;
       caret-color: #111827 !important;
       transition: background-color 9999s ease-in-out 0s;
@@ -43,36 +48,26 @@
       input:-webkit-autofill:hover,
       input:-webkit-autofill:focus,
       input:-webkit-autofill:active {
-        -webkit-box-shadow: 0 0 0px 1000px #0f172a inset !important;
-        box-shadow: 0 0 0px 1000px #0f172a inset !important;
+        -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
+        box-shadow: 0 0 0 1000px #0f172a inset !important;
         -webkit-text-fill-color: #f1f5f9 !important;
         caret-color: #f1f5f9 !important;
       }
     }
   </style>
-
-  <!-- PWA Manifest -->
-  <link rel="manifest" href="/manifest.json" />
-
-  <!-- iOS / Safari PWA -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Discipline Tracker" />
-  <meta name="mobile-web-app-capable" content="yes" />
-
-  <!-- Apple touch icons -->
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-192x192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-  <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-192x192.png" />
-
-  <!-- Service Worker Registration -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/service-worker.js')
-          .then(function (reg) { console.log('[SW] Registered:', reg.scope); })
-          .catch(function (err) { console.warn('[SW] Failed:', err); });
+        navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' })
+          .then(function (registration) {
+            registration.update().catch(function (error) {
+              console.warn('[PWA] Could not check for an update:', error);
+            });
+            console.log('[PWA] Service worker ready:', registration.scope);
+          })
+          .catch(function (error) {
+            console.warn('[PWA] Service worker registration failed:', error);
+          });
       });
     }
   </script>
@@ -83,6 +78,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/_expo/static/js/web/AppEntry-6b55f56815d2f9c6cc19470bcef77562.js" defer></script>
+  <script src="/_expo/static/js/web/AppEntry-bfac66eace89c1e36777139231d41012.js" defer></script>
 </body>
 </html>

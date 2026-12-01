@@ -1,5 +1,8 @@
-const CACHE_NAME = 'discipline-tracker-v2';
-const STATIC_CACHE = 'discipline-tracker-static-v2';
+const BUILD_VERSION = '__BUILD_VERSION__';
+const CACHE_PREFIX = 'discipline-tracker-';
+const STATIC_CACHE = `${CACHE_PREFIX}static-${BUILD_VERSION}`;
+const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${BUILD_VERSION}`;
+const BUILD_ASSETS = [];
 
 const PRECACHE_ASSETS = [
   '/',
@@ -9,62 +12,36 @@ const PRECACHE_ASSETS = [
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/icons/apple-touch-icon.png',
+  ...BUILD_ASSETS,
 ];
 
-// Install: precache core assets
-self.addEventListener('install', (event) => {
+self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then(cache => cache.addAll(PRECACHE_ASSETS))
       .then(() => self.skipWaiting())
   );
 });
 
-// Activate: clean up old caches
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(
+    caches.keys()
+      .then(names => Promise.all(
         names
-          .filter((n) => n !== CACHE_NAME && n !== STATIC_CACHE)
-          .map((n) => caches.delete(n))
-      )
-    ).then(() => self.clients.claim())
+          .filter(name => name.startsWith(CACHE_PREFIX) &&
+            name !== STATIC_CACHE && name !== RUNTIME_CACHE)
+          .map(name => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch strategy
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET and browser extensions
-  if (request.method !== 'GET' || url.protocol === 'chrome-extension:') return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Never cache Supabase or external API calls
-  if (url.hostname !== self.location.hostname) return;
-
-  // Cache-first for static assets (JS bundles, images, icons)
-  if (
-    url.pathname.startsWith('/_expo/') ||
-    url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/icons/') ||
-    url.pathname.match(/\.(js|css|png|jpg|jpeg|svg|ico|woff2?)$/)
-  ) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (!response || response.status !== 200) return response;
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-          return response;
-        });
-      })
-    );
-    return;
-  }
-
-  // Network-first for navigation, fallback to index.html for offline
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() => caches.match('/index.html'))
@@ -72,14 +49,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Default: network-first with cache fallback
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (!response || response.status !== 200) return response;
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-        return response;
+  const isStaticAsset =
+    url.pathname.startsWith('/_expo/') ||
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/icons/') ||
+    /\.(js|css|png|jpg|jpeg|svg|ico|woff2?)$/i.test(url.pathname);
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.match(request).then(cached => {
+        if (cached) return cached;
+        return fetch(request).then(response => {
+          if (!response || response.status !== 200) return response;
+          return caches.open(RUNTIME_CACHE)
+            .then(cache => cache.put(request, response.clone()).then(() => response));
+        });
       })
-      .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  event.respondWith(
+    fetch(request).then(response => {
+      if (!response || response.status !== 200) return response;
+      return caches.open(RUNTIME_CACHE)
+        .then(cache => cache.put(request, response.clone()).then(() => response));
+    }).catch(() => caches.match(request))
   );
 });

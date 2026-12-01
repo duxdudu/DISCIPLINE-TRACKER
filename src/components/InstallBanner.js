@@ -7,37 +7,41 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * Dismissed permanently once the user taps the X.
  * Uses AsyncStorage so it works on both native and web.
  */
-export default function InstallBanner() {
+export default function InstallBanner({ bottomOffset = 20 }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     // Only relevant on web — skip entirely on native iOS/Android
     if (Platform.OS !== 'web') return;
 
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isStandalone = window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = window.navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches;
 
     if (!isIOS || isStandalone) return;
 
     AsyncStorage.getItem('pwa-banner-dismissed').then(val => {
       if (!val) setVisible(true);
-    });
+    }).catch(error => console.error('[InstallBanner] Could not read install prompt preference:', error));
   }, []);
 
   const dismiss = () => {
-    AsyncStorage.setItem('pwa-banner-dismissed', '1');
+    AsyncStorage.setItem('pwa-banner-dismissed', '1').catch(error => {
+      console.error('[InstallBanner] Could not save install prompt preference:', error);
+    });
     setVisible(false);
   };
 
   if (!visible) return null;
 
   return (
-    <View style={styles.banner}>
+    <View style={[styles.banner, { bottom: bottomOffset }]}>
       <Text style={styles.icon}>📲</Text>
       <View style={styles.textWrap}>
         <Text style={styles.title}>Install Discipline Tracker</Text>
         <Text style={styles.subtitle}>
-          Tap <Text style={styles.bold}>Share</Text> then{' '}
+          Open in Safari, tap <Text style={styles.bold}>Share</Text>, then{' '}
           <Text style={styles.bold}>"Add to Home Screen"</Text>
         </Text>
       </View>
@@ -51,7 +55,6 @@ export default function InstallBanner() {
 const styles = StyleSheet.create({
   banner: {
     position: 'absolute',
-    bottom: 20,
     left: 16,
     right: 16,
     backgroundColor: '#16a34a',
