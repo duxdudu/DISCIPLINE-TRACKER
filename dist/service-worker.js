@@ -1,8 +1,8 @@
-const BUILD_VERSION = '0fdf32409e01';
+const BUILD_VERSION = '8ab8b7dc2daf';
 const CACHE_PREFIX = 'discipline-tracker-';
 const STATIC_CACHE = `${CACHE_PREFIX}static-${BUILD_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${BUILD_VERSION}`;
-const BUILD_ASSETS = ["/_expo/static/js/web/AppEntry-bfac66eace89c1e36777139231d41012.js"];
+const BUILD_ASSETS = ["/_expo/static/js/web/AppEntry-0bd3331d27e32bcabe7189d8adf8919c.js"];
 
 const PRECACHE_ASSETS = [
   '/',

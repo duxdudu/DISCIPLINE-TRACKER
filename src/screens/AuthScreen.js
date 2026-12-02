@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -1035,9 +1036,12 @@ export default function AuthScreen({ onBlockClose, onUnblockClose, onPasswordRec
               <Ionicons name="leaf" size={122} color="#75c7a2" style={styles.heroLeafLarge} />
               <Ionicons name="leaf" size={76} color="#b4e5c7" style={styles.heroLeafSmall} />
               <View style={styles.heroContent}>
-                <View style={styles.logoRing}>
-                  <Ionicons name="checkmark-done" size={38} color="#176b54" />
-                </View>
+                <Image
+                  source={require("../../assets/disciplineTrackerLogo.png")}
+                  style={styles.logoImage}
+                  resizeMode="contain"
+                  accessibilityLabel="Discipline Tracker logo"
+                />
                 <Text style={styles.appName}>Discipline Tracker</Text>
                 <Text style={styles.heroCopy}>Small steps. Stronger habits. A life you choose.</Text>
               </View>
@@ -1128,13 +1132,9 @@ function makeStyles(theme, isWide) {
       paddingHorizontal: 24,
       marginTop: isWide ? -8 : 4,
     },
-    logoRing: {
-      width: 68,
-      height: 68,
-      borderRadius: 34,
-      backgroundColor: "#e5f5ec",
-      justifyContent: "center",
-      alignItems: "center",
+    logoImage: {
+      width: 76,
+      height: 76,
       marginBottom: 14,
     },
     appName: {

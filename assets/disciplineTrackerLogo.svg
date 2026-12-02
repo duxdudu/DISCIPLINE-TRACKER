@@ -6,14 +6,12 @@
     </linearGradient>
   </defs>
   <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#background)" />
-  <rect x="96" y="72" width="320" height="368" rx="38" fill="#ffffff" />
-  <path d="M142 158l17 18 32-37" fill="none" stroke="#0f766e" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" />
-  <rect x="218" y="151" width="150" height="14" rx="7" fill="#cbd5e1" />
-  <rect x="218" y="174" width="105" height="10" rx="5" fill="#e2e8f0" />
-  <path d="M142 252l17 18 32-37" fill="none" stroke="#0f766e" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" />
-  <rect x="218" y="245" width="150" height="14" rx="7" fill="#cbd5e1" />
-  <rect x="218" y="268" width="105" height="10" rx="5" fill="#e2e8f0" />
-  <path d="M142 346l17 18 32-37" fill="none" stroke="#0f766e" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" />
-  <rect x="218" y="339" width="150" height="14" rx="7" fill="#cbd5e1" />
-  <rect x="218" y="362" width="105" height="10" rx="5" fill="#e2e8f0" />
+  <circle cx="256" cy="252" r="157" fill="#ffffff" opacity="0.08" />
+  <circle cx="256" cy="131" r="27" fill="#ffffff" />
+  <path d="M225 171c13-13 49-13 62 0l17 77c-27 21-69 21-96 0z" fill="#ffffff" />
+  <path d="M231 247c-15 17-44 27-66 48-10 10-4 26 11 29 28 5 58-12 80-29 22 17 52 34 80 29 15-3 21-19 11-29-22-21-51-31-66-48-12 12-38 12-50 0z" fill="#ffffff" />
+  <path d="M229 187c-15 11-24 31-37 49" fill="none" stroke="#ffffff" stroke-width="21" stroke-linecap="round" />
+  <path d="M283 187c15 11 24 31 37 49" fill="none" stroke="#ffffff" stroke-width="21" stroke-linecap="round" />
+  <circle cx="193" cy="239" r="11" fill="#ffffff" />
+  <circle cx="319" cy="239" r="11" fill="#ffffff" />
 </svg>
